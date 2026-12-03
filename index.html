@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Captain Denis v Fritz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@ kbd{font:9px "Press Start 2P",monospace;background:#15180f;border:2px solid #5a6
 .sm:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .pad{display:none;touch-action:none}
 .pl{justify-items:start}
-.pr{justify-items:end;grid-template-columns:auto auto;gap:12px;align-items:end}
+.pr{justify-items:end;grid-template-columns:auto;gap:12px;align-items:end}
 .stick{position:relative;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,#2a2f21 0 40%,#1b1f15 70%);border:3px solid var(--rim);touch-action:none;box-shadow:inset 0 0 0 6px #2f3526}
 .knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5f4a,#1e2218);border:3px solid var(--amber);pointer-events:none}
 .btn{font:12px "Press Start 2P",monospace;color:#fff;border-radius:50%;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 #0e100a;border:3px solid #0e100a}
@@ -48,18 +48,36 @@ kbd{font:9px "Press Start 2P",monospace;background:#15180f;border:2px solid #5a6
 .card .pts{font:13px "Press Start 2P",monospace;color:var(--red);display:block;margin-bottom:8px}
 .card p{margin:0}
 .note{margin:16px 0 0;opacity:.85}
+.rot{display:none}
 .touch .pad{display:grid}.touch .keys{display:none}
-@media (pointer:coarse){.pad{display:grid}.keys{display:none}}
+@media (pointer:coarse){
+  .pad{display:grid}.keys{display:none}
+  header{display:none}
+  .wrap{padding:0 0 28px}
+  .cab{border:0;border-radius:0;padding:0 0 12px;box-shadow:none;background:#1b1f15}
+  .cab::before,.cab::after{display:none}
+  canvas{border:0;border-radius:0}
+  .bar{padding:0 12px}
+  .brief,.note{margin-left:12px;margin-right:12px}
+}
 @media (pointer:coarse) and (orientation:portrait),(max-width:600px){
-  .play{grid-template-columns:1fr 1fr;grid-template-areas:"s s" "l r"}
-  .screen{grid-area:s}.pl{grid-area:l}.pr{grid-area:r}
+  .play{grid-template-columns:1fr 1fr;grid-template-areas:"t t" "s s" "l r";gap:14px 10px}
+  .rot{display:block;grid-area:t;margin:0;padding:8px 12px;text-align:center;background:#2a2f21;color:var(--amber);font-size:16px}
+  .screen{grid-area:s;width:100%}.pl{grid-area:l;padding-left:14px}.pr{grid-area:r;padding-right:14px}
+  .stick{width:min(44vw,190px);height:min(44vw,190px)}
+  .knob{width:76px;height:76px;margin:-38px 0 0 -38px}
+  .bomb{width:min(36vw,150px);height:min(36vw,150px);font-size:16px}
 }
 @media (pointer:coarse) and (orientation:landscape){
-  header{display:none}.wrap{padding-top:6px}
-  .play{grid-template-columns:auto minmax(0,1fr) auto}
-  .screen{width:min(100%,calc((100dvh - 96px)*16/9))}
-  .pr{grid-template-columns:auto;justify-items:center}
-  .stick{width:120px;height:120px}
+  .play{display:block;position:relative;height:100dvh;background:#000}
+  .screen{width:min(100vw,calc(100dvh*16/9));height:100dvh;display:flex;align-items:center}
+  .pl,.pr{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
+  .pl{left:max(10px,env(safe-area-inset-left))}
+  .pr{right:max(10px,env(safe-area-inset-right))}
+  .stick{width:min(38vh,170px);height:min(38vh,170px);opacity:.6}
+  .knob{width:68px;height:68px;margin:-34px 0 0 -34px}
+  .bomb{width:min(30vh,130px);height:min(30vh,130px);font-size:15px;opacity:.65}
+  .bar{padding-top:10px}
 }
 @media (prefers-reduced-motion:reduce){.btn.on{transform:none}}
 </style>
@@ -73,10 +91,10 @@ kbd{font:9px "Press Start 2P",monospace;background:#15180f;border:2px solid #5a6
   <div class="cab">
     <div class="play">
       <div class="pad pl"><div class="stick" id="stick" aria-label="Flight stick"><div class="knob" id="knob"></div></div></div>
+      <p class="rot">Turn your phone sideways for a bigger screen</p>
       <div class="screen"><canvas id="g" width="480" height="270" aria-label="Captain Denis v Fritz game screen"></canvas></div>
       <div class="pad pr">
         <button class="btn bomb" data-k="bomb">BOMB</button>
-        <button class="btn fire" data-k="fire">FIRE</button>
       </div>
     </div>
     <div class="bar">
@@ -100,7 +118,7 @@ kbd{font:9px "Press Start 2P",monospace;background:#15180f;border:2px solid #5a6
     <div class="card"><h2>Panzers</h2><span class="pts">+250 / +450</span><p>Tanks roll along the road and fire shells up at you. Guns bounce off the armour, so drop bombs – follow the yellow marker on the ground. Big grey Tigers turn up in later waves and take two bombs.</p></div>
     <div class="card"><h2>Heinkel bombers</h2><span class="pts">+400</span><p>Slow and heavy, with a rear gunner. Stay in line with one for a few seconds to bring it down. Supply crates drop by parachute now and then to patch up your Spitfire.</p></div>
   </section>
-  <p class="note">Each Spitfire takes three hits before it goes down, and you have five Spitfires. Enemy fire is slow enough to dodge, a new wave starts every minute, and bombs reload by themselves. Prefer to fire yourself? Switch auto-fire off and use Space or the FIRE button.</p>
+  <p class="note">Each Spitfire takes three hits before it goes down, and you have five Spitfires. Enemy fire is slow enough to dodge, a new wave starts every minute, and bombs reload by themselves. Prefer to fire yourself? On a computer you can switch auto-fire off and fire with Space.</p>
 </div>
 
 <script>
@@ -274,7 +292,7 @@ function start(){aInit();reset('play');msg('TALLY-HO, CAPTAIN DENIS!');tune([392
 function gameOver(){S.st='over';S.overT=0;if(S.score>HI){HI=Math.floor(S.score);S.newHi=1;try{localStorage.setItem('denis-hi',HI)}catch(e){}}tune([523,392,330,262])}
 function hurt(){const P=S.P;if(P.inv>0||!P.alive)return;P.hp--;P.inv=2;S.shake=.25;tone(180,50,.3,'sawtooth',.1);spark(P.x,P.y,'#ff9a6a');
   if(P.hp<=0){P.alive=0;boom(P.x,P.y,2.2);sBoom(1);S.shake=.6;S.lives--;P.respawn=2.2;if(S.lives<=0){S.overDelay=2}else msg('SPITFIRE DOWN! '+S.lives+' LEFT','#ff8a6a')}}
-function onPress(k){aInit();if(S.paused){S.paused=false;return}if((S.st==='title'||(S.st==='over'&&S.overT>1.2))&&(k==='fire'||k==='enter'))start()}
+function onPress(k){aInit();if(S.paused){S.paused=false;return}if((S.st==='title'||(S.st==='over'&&S.overT>1.2))&&(k==='fire'||k==='enter'||k==='bomb'))start()}
 function setPause(p){if(S.st==='play')S.paused=p}
 
 /* ---------- update ---------- */
@@ -395,7 +413,7 @@ function render(){
   if(S.st==='play')hud();
   if(S.st==='title')title();
   if(S.st==='over')overScreen();
-  if(S.paused){panel(140,100,200,64);txt('PAUSED',W/2,114,'#ffe9a0','center',16);txt('PRESS FIRE TO FLY ON',W/2,142,'#fff','center')}
+  if(S.paused){panel(140,100,200,64);txt('PAUSED',W/2,114,'#ffe9a0','center',16);txt('TAP THE SCREEN TO FLY ON',W/2,142,'#fff','center')}
 }
 const pad7=n=>String(Math.floor(n)).padStart(7,'0');
 function hud(){const P=S.P;
@@ -416,7 +434,7 @@ function title(){panel(40,24,400,200);
   txt('BOMB THE PANZERS ........ +250/+450',W/2,146,'#e8dfc0','center');
   txt('DOWN THE HEINKEL BOMBERS ....... +400',W/2,160,'#e8dfc0','center');
   txt('3 HITS AND YOUR SPITFIRE GOES DOWN',W/2,176,'#ff9a7a','center');
-  if(((S.t*2)|0)%2)txt('PRESS ENTER OR TAP FIRE',W/2,198,'#ffe9a0','center');
+  if(((S.t*2)|0)%2)txt('PRESS ENTER OR TAP THE SCREEN',W/2,198,'#ffe9a0','center');
   txt('HI '+pad7(HI),W/2,236,'#ffe9a0','center')}
 function overScreen(){panel(70,46,340,170);
   txt('MISSION OVER',W/2,60,'#e2564c','center',26,BF);
@@ -425,7 +443,7 @@ function overScreen(){panel(70,46,340,170);
   txt('TANKS DESTROYED '+S.kt,W/2,134,'#e8dfc0','center');
   txt('REACHED WAVE '+S.lvl,W/2,148,'#9fc0e0','center');
   if(S.newHi)txt('NEW HIGH SCORE!',W/2,166,'#6fd06a','center');
-  if(S.overT>1.2&&((S.t*2)|0)%2)txt('TAP FIRE OR ENTER TO FLY AGAIN',W/2,190,'#fff','center')}
+  if(S.overT>1.2&&((S.t*2)|0)%2)txt('TAP THE SCREEN TO FLY AGAIN',W/2,190,'#fff','center')}
 
 /* ---------- input ---------- */
 const KM={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',' ':'fire',j:'fire',J:'fire',z:'fire',Z:'fire',b:'bomb',B:'bomb',k:'bomb',K:'bomb',x:'bomb',X:'bomb'};
@@ -448,7 +466,7 @@ stick.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;try{
 stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickMove(e)});
 const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;JX=JY=0;knob.style.transform=''};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stick.addEventListener(t,sEnd));
 cv.addEventListener('pointerdown',e=>{e.preventDefault();onPress('enter')});
-addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
+addEventListener('touchstart',()=>{document.body.classList.add('touch');AUTO=true;if(typeof autoBtn!=='undefined')autoBtn.textContent='AUTO-FIRE ON'},{once:true,passive:true});
 const muteBtn=document.getElementById('muteBtn');
 function toggleMute(){muted=!muted;muteBtn.textContent=muted?'SOUND OFF':'SOUND ON';aInit()}
 muteBtn.addEventListener('click',toggleMute);
